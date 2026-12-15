@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'clavis-explorer-pwa-';
-const CACHE_NAME = `${CACHE_PREFIX}v6`;
+const CACHE_NAME = `${CACHE_PREFIX}v7`;
 
 // Lokale App-Dateien, die für schnellen Start und Offline-Nutzung zwischengespeichert werden
 const APP_SHELL_ASSETS = [
@@ -124,6 +124,48 @@ self.addEventListener('fetch', (event) => {
                 }
                 return networkResponse;
             });
+        })
+    );
+});
+
+self.addEventListener('notificationclick', (event) => {
+    const notification = event.notification;
+    const tag = notification ? (notification.tag || '') : '';
+    const data = notification ? (notification.data || {}) : {};
+    if (notification) {
+        notification.close();
+    }
+
+    event.waitUntil(
+        self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+            const sameOriginClients = clientList.filter((client) => {
+                try {
+                    return new URL(client.url).origin === self.location.origin;
+                } catch (e) {
+                    return false;
+                }
+            });
+
+            if (sameOriginClients.length > 0) {
+                sameOriginClients.forEach((client) => {
+                    try {
+                        client.postMessage({
+                            type: 'ALARM_NOTIFICATION_CLICK',
+                            tag,
+                            data
+                        });
+                    } catch (e) {}
+                });
+                const preferredClient = sameOriginClients.find((client) => client.focused) || sameOriginClients[0];
+                if (preferredClient && typeof preferredClient.focus === 'function') {
+                    return preferredClient.focus().catch(() => {});
+                }
+                return;
+            }
+
+            if (self.clients.openWindow) {
+                return self.clients.openWindow('./').catch(() => {});
+            }
         })
     );
 });
