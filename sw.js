@@ -1,17 +1,19 @@
 const CACHE_PREFIX = 'clavis-explorer-pwa-';
-const CACHE_NAME = `${CACHE_PREFIX}v8`;
+const CACHE_NAME = `${CACHE_PREFIX}v9`;
 
 // Lokale App-Dateien, die für schnellen Start und Offline-Nutzung zwischengespeichert werden
 const APP_SHELL_ASSETS = [
     './',
     './index.html',
     './styles.css',
+    './update-news.js',
     './script.js',
     './Standard.json',
     './background.jpg',
     './Alarmton1.mp3',
     './Alarmton2.mp3',
     './privacy.html',
+    './update-news.html',
     './site.webmanifest',
     './favicon.ico',
     './favicon-16x16.png',

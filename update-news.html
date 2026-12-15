@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Update News - Clavis Explorer</title>
+    <meta name="theme-color" content="#333333">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Clavis Explorer">
+    <link rel="manifest" href="site.webmanifest">
+    <link rel="icon" type="image/x-icon" href="favicon.ico?v=2">
+    <link rel="shortcut icon" type="image/x-icon" href="favicon.ico?v=2">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #121212;
+            color: #e0e0e0;
+            line-height: 1.6;
+            margin: 0;
+            padding: max(40px, calc(env(safe-area-inset-top, 0px) + 24px)) 20px max(40px, calc(env(safe-area-inset-bottom, 0px) + 24px));
+        }
+
+        .container {
+            max-width: 820px;
+            margin: 0 auto;
+            background: #1e1e1e;
+            padding: 32px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+            border: 1px solid #333;
+            box-sizing: border-box;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #66b2ff;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        h1,
+        h2,
+        h3 {
+            color: #ffffff;
+            font-weight: 500;
+        }
+
+        h1 {
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+            margin-top: 0;
+            margin-bottom: 12px;
+        }
+
+        .intro-text {
+            margin-top: 0;
+            margin-bottom: 26px;
+            color: #c6c6c6;
+        }
+
+        .news-list {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .news-entry {
+            background: #252525;
+            border: 1px solid #363636;
+            border-left: 4px solid #555;
+            border-radius: 8px;
+            padding: 20px 22px;
+        }
+
+        .news-entry.is-latest {
+            background: #222831;
+            border-color: rgba(102, 178, 255, 0.45);
+            border-left-color: #007bff;
+            box-shadow: 0 4px 16px rgba(0, 123, 255, 0.12);
+        }
+
+        .news-entry-meta {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+        }
+
+        .news-version-pill {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 999px;
+            background: rgba(0, 123, 255, 0.2);
+            border: 1px solid rgba(102, 178, 255, 0.45);
+            color: #8cc4ff;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+        }
+
+        .news-latest-tag {
+            display: inline-block;
+            padding: 2px 9px;
+            border-radius: 999px;
+            background: #007bff;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 0.76rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .news-entry-date {
+            color: #a8a8a8;
+            margin-left: auto;
+        }
+
+        .news-entry h2 {
+            margin: 4px 0 12px;
+            font-size: 1.2rem;
+            line-height: 1.35;
+            color: #ffffff;
+        }
+
+        .news-entry-summary {
+            margin: 0 0 10px;
+            color: #d0d0d0;
+        }
+
+        ul {
+            padding-left: 22px;
+            margin: 0;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        li:last-child {
+            margin-bottom: 0;
+        }
+
+        .empty-state {
+            padding: 20px;
+            border-radius: 8px;
+            background: #252525;
+            border: 1px solid #363636;
+            color: #b5b5b5;
+            text-align: center;
+        }
+
+        a {
+            color: #66b2ff;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        footer {
+            margin-top: 36px;
+            text-align: center;
+            font-size: 0.9em;
+            color: #888;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: max(18px, calc(env(safe-area-inset-top, 0px) + 14px)) 12px max(24px, calc(env(safe-area-inset-bottom, 0px) + 14px));
+            }
+
+            .container {
+                padding: 20px 16px;
+            }
+
+            .news-entry {
+                padding: 15px 14px;
+            }
+
+            .news-entry-date {
+                margin-left: 0;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="top-bar">
+            <a href="./" class="back-link">← Zurück zum Clavis Explorer</a>
+        </div>
+
+        <h1>Update News</h1>
+        <p class="intro-text">Hier finden Sie eine Übersicht aller Neuerungen, Verbesserungen und Fehlerbehebungen für
+            <strong>Clavis Explorer (Clavis Explorer RE)</strong>.</p>
+
+        <div id="update-news-list" class="news-list" aria-live="polite">
+            <div class="empty-state">Lade Update-News...</div>
+        </div>
+
+        <footer>
+            Clavis Explorer (Clavis Explorer RE) · <a href="./">Zur Startseite</a> · <a href="privacy.html">Datenschutzerklärung</a>
+        </footer>
+    </div>
+
+    <script src="update-news.js"></script>
+    <script>
+        (function () {
+            const LAST_SEEN_STORAGE_KEY = 'clavisLastSeenUpdateNewsId';
+            const listContainer = document.getElementById('update-news-list');
+            const entries = Array.isArray(window.CLAVIS_UPDATE_NEWS) ? window.CLAVIS_UPDATE_NEWS : [];
+
+            function formatGermanDate(isoDate) {
+                if (!isoDate || typeof isoDate !== 'string') return '';
+                const match = isoDate.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+                if (!match) return isoDate;
+                const dateObj = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+                if (Number.isNaN(dateObj.getTime())) return isoDate;
+                return dateObj.toLocaleDateString('de-DE', {
+                    day: '2-digit',
+                    month: '2-digit',
+                    year: 'numeric'
+                });
+            }
+
+            if (entries.length > 0 && entries[0] && entries[0].id) {
+                try {
+                    localStorage.setItem(LAST_SEEN_STORAGE_KEY, String(entries[0].id));
+                } catch (e) {}
+            }
+
+            if (!listContainer) return;
+            listContainer.textContent = '';
+
+            if (entries.length === 0) {
+                const emptyEl = document.createElement('div');
+                emptyEl.className = 'empty-state';
+                emptyEl.textContent = 'Aktuell sind keine Update-News verfügbar.';
+                listContainer.appendChild(emptyEl);
+                return;
+            }
+
+            entries.forEach((entry, index) => {
+                if (!entry || typeof entry !== 'object') return;
+
+                const article = document.createElement('article');
+                article.className = index === 0 ? 'news-entry is-latest' : 'news-entry';
+
+                const meta = document.createElement('div');
+                meta.className = 'news-entry-meta';
+
+                if (entry.version) {
+                    const versionPill = document.createElement('span');
+                    versionPill.className = 'news-version-pill';
+                    versionPill.textContent = String(entry.version);
+                    meta.appendChild(versionPill);
+                }
+
+                if (index === 0) {
+                    const latestTag = document.createElement('span');
+                    latestTag.className = 'news-latest-tag';
+                    latestTag.textContent = 'Neu';
+                    meta.appendChild(latestTag);
+                }
+
+                if (entry.date) {
+                    const dateEl = document.createElement('span');
+                    dateEl.className = 'news-entry-date';
+                    dateEl.textContent = formatGermanDate(entry.date);
+                    meta.appendChild(dateEl);
+                }
+
+                article.appendChild(meta);
+
+                if (entry.title) {
+                    const heading = document.createElement('h2');
+                    heading.textContent = String(entry.title);
+                    article.appendChild(heading);
+                }
+
+                if (entry.summary) {
+                    const summaryEl = document.createElement('p');
+                    summaryEl.className = 'news-entry-summary';
+                    summaryEl.textContent = String(entry.summary);
+                    article.appendChild(summaryEl);
+                }
+
+                if (Array.isArray(entry.items) && entry.items.length > 0) {
+                    const list = document.createElement('ul');
+                    entry.items.forEach((itemText) => {
+                        if (itemText == null || itemText === '') return;
+                        const li = document.createElement('li');
+                        li.textContent = String(itemText);
+                        list.appendChild(li);
+                    });
+                    if (list.childNodes.length > 0) {
+                        article.appendChild(list);
+                    }
+                }
+
+                listContainer.appendChild(article);
+            });
+        })();
+    </script>
+</body>
+
+</html>
