@@ -29,6 +29,18 @@
 
 window.CLAVIS_UPDATE_NEWS = [
     {
+        id: '2026-12-17-youtube-rss-widget',
+        date: '2026-12-17',
+        version: 'v1.0.5',
+        title: 'Neues YouTube RSS-Feed-Widget mit integriertem Player (iOS-optimiert)',
+        items: [
+            'Neues eigenständiges YouTube RSS-Feed-Widget (über das Tab-Menü „Widgetvorlagen“ verfügbar), während das bestehende RSS-Feed-Widget unverändert bleibt.',
+            'Automatische RSS-Pfad-Erkennung für YouTube-Kanäle (@Handle, /channel/, /user/, /c/, Video-Links oder UC-ID) und Playlists (Playlist-Links oder PL-ID) direkt im Feed-Manager.',
+            'Integrierter YouTube-Player im Inoreader-Stil direkt im Widget sowie umschaltbare Großansicht (Split-View mit Player, Videobeschreibung und Videoliste) inkl. Kanal-/Playlist-Filter, Sortierung und Shorts-Filter – speziell für iOS/iPadOS optimiert mit Inline-Wiedergabe (&playsinline=1) und Safe-Area-Abständen.',
+            'Vertraute Gelesen-Funktionen: Videos lassen sich durchstreichen (automatisch beim Abspielen oder manuell per Häkchen), per Mülleimer-Symbol ausblenden und jederzeit wieder als ungelesen einblenden.'
+        ]
+    },
+    {
         id: '2026-12-15-simultaneous-alarms',
         date: '2026-12-15',
         version: 'v1.0.4',
