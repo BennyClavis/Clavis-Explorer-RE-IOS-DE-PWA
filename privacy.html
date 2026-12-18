@@ -144,6 +144,15 @@
                 öffentliche Konvertierungs- bzw. Proxy-Dienste (z.B. <em>rss2json.com</em>, <em>allorigins.win</em>,
                 <em>codetabs.com</em> oder <em>cors.lol</em>). Das RSS-Laufband kann im Hauptmenü unter „Darstellung“
                 jederzeit vollständig deaktiviert werden.</li>
+            <li><strong>YouTube RSS-Feed-Widget &amp; YouTube Kanal-ID Finder:</strong> Wenn Sie einen
+                YouTube-Kanallink, ein <code>@Handle</code> oder einen Video-Link eingeben, wird diese URL zur
+                Ermittlung der zugehörigen YouTube-Kanal-ID (<code>UC…</code>) über einen vom Entwickler betriebenen
+                <em>Cloudflare Worker</em> (<code>clavis-yt-resolver.bennyclavis.workers.dev</code>) an die offizielle
+                <em>YouTube Data API v3</em> (Google) übermittelt. Dabei werden keine Benutzerkonten oder
+                personenbezogenen Profile gespeichert; aufgelöste Kanal-IDs können zur Vermeidung wiederholter
+                API-Abfragen kurzzeitig zwischengespeichert werden. Weitere Informationen finden Sie in den
+                Datenschutzerklärungen von <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare</a>
+                und <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google</a>.</li>
             <li><strong>Wikipedia-Widget („Zufälliger Artikel“):</strong> Dieses Widget lädt Zusammenfassungen und
                 Vorschaubilder zufälliger Artikel direkt über die öffentliche REST-API der deutschsprachigen Wikipedia
                 (<em>de.wikipedia.org / Wikimedia Foundation</em>).</li>
@@ -244,6 +253,14 @@
                 restrictions, the app uses public conversion/proxy services (e.g., <em>rss2json.com</em>,
                 <em>allorigins.win</em>, <em>codetabs.com</em>, or <em>cors.lol</em>). The RSS news ticker can be hidden
                 at any time in the main menu under "Darstellung" (Appearance).</li>
+            <li><strong>YouTube RSS Feed Widget &amp; YouTube Channel ID Finder:</strong> When you enter a YouTube
+                channel URL, <code>@handle</code>, or video link, the URL is sent through a developer-hosted
+                <em>Cloudflare Worker</em> (<code>clavis-yt-resolver.bennyclavis.workers.dev</code>) to the official
+                <em>YouTube Data API v3</em> (Google) to resolve the corresponding YouTube channel ID
+                (<code>UC…</code>). No user accounts or personal profiles are stored; resolved channel IDs may be
+                temporarily cached to avoid duplicate API requests. See the privacy policies of
+                <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare</a>
+                and <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google</a>.</li>
             <li><strong>Wikipedia Widget ("Random Article"):</strong> This widget fetches article summaries and
                 thumbnails directly from the public REST API of Wikipedia (<em>de.wikipedia.org / Wikimedia
                 Foundation</em>).</li>

@@ -1337,6 +1337,19 @@ document.addEventListener('DOMContentLoaded', () => {
                         }
                         closeAllMenus();
                         break;
+                    // NEU: Aktionen für das YouTube Channel-ID Finder Widget
+                    case 'yt-cid-clear-input':
+                        if (widget && widget.ytCidState && typeof widget.ytCidState.clearCurrent === 'function') {
+                            widget.ytCidState.clearCurrent();
+                        }
+                        closeAllMenus();
+                        break;
+                    case 'yt-cid-clear-history':
+                        if (widget && widget.ytCidState && typeof widget.ytCidState.clearHistory === 'function') {
+                            widget.ytCidState.clearHistory();
+                        }
+                        closeAllMenus();
+                        break;
                     // NEU: Aktion zum Öffnen der Senderverwaltung für das Radio-Widget
                     case 'manage-radio-stations':
                         if (widget) {
@@ -3147,6 +3160,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             <li data-action="add-widget" data-type="wikipedia">Wikipedia-Widget</li>
                             <li data-action="add-widget" data-type="rss">RSS-Feed-Widget</li>
                             <li data-action="add-widget" data-type="youtube-rss">YouTube RSS-Feed-Widget</li>
+                            <li data-action="add-widget" data-type="youtube-channel-id">YouTube Channel-ID Finder</li>
                             <li data-action="add-widget" data-type="radio">Radio-Widget</li>
                             <li data-action="add-widget" data-type="audio-player">Audioplayer-Widget</li>
                             <li data-action="add-widget" data-type="dice">Frag den Würfel-Widget</li>
@@ -3413,6 +3427,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                            (type === 'wikipedia' ? 'Zufälliger Artikel' : 
                                            (type === 'rss' ? 'RSS-Feeds' : 
                                            (type === 'youtube-rss' ? 'YouTube RSS-Feeds' : 
+                                           (type === 'youtube-channel-id' ? 'YouTube Channel-ID Finder' : 
                                            (type === 'radio' ? 'Radio-Widget' : 
                                            (type === 'audio-player' ? 'Audioplayer-Widget' : 
                                            (type === 'dice' ? 'Frag den Würfel-Widget' : 
@@ -3422,7 +3437,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                            (type === 'video-player' ? 'TV/Videoplayer-Widget' : 
                                            (type === 'calendar' ? 'Kalender-Widget' : 
                                            (type === 'calculator' ? 'Taschenrechner-Widget' : 
-                                           (type === 'quote-of-the-day' ? 'Zitat des Tages' : 'Neues Widget'))))))))))))))))));
+                                           (type === 'quote-of-the-day' ? 'Zitat des Tages' : 'Neues Widget')))))))))))))))))));
         const widgetContent = options.content || ''; // Für den Inhalt des Notiz-Widgets
  
         // Wenn die Funktion ohne spezifischen Tab-Container aufgerufen wird, nimm den aktiven.
@@ -3723,11 +3738,60 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
                 <div class="yt-rss-footer-bar">
                     <span class="yt-rss-footer-status"></span>
-                    <div class="yt-rss-hide-read-wrapper">
-                        <button type="button" class="yt-rss-hide-read-btn" data-action="hide-read-yt-rss" aria-label="Als gelesen markierte Videos ausblenden">
-                            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>
-                        </button>
-                        <span class="yt-rss-hide-read-tooltip">Als gelesen markierte Videos ausblenden</span>
+                    <div class="yt-rss-footer-actions">
+                        <div class="yt-rss-footer-btn-wrapper">
+                            <button type="button" class="yt-rss-footer-icon-btn yt-rss-shuffle-btn" aria-label="Zufallswiedergabe umschalten" aria-pressed="false">
+                                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>
+                            </button>
+                            <span class="yt-rss-footer-tooltip yt-rss-shuffle-tooltip">Zufallswiedergabe: Aus</span>
+                        </div>
+                        <div class="yt-rss-footer-btn-wrapper">
+                            <button type="button" class="yt-rss-footer-icon-btn yt-rss-autoplay-btn" aria-label="Autoplay (nächstes Video) umschalten" aria-pressed="false">
+                                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><polyline points="21 3 21 9 15 9"></polyline><polygon points="10 8.5 15.5 12 10 15.5 10 8.5" fill="currentColor" stroke="none"></polygon></svg>
+                            </button>
+                            <span class="yt-rss-footer-tooltip yt-rss-autoplay-tooltip">Autoplay: Aus</span>
+                        </div>
+                        <div class="yt-rss-hide-read-wrapper">
+                            <button type="button" class="yt-rss-hide-read-btn" data-action="hide-read-yt-rss" aria-label="Als gelesen markierte Videos ausblenden">
+                                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>
+                            </button>
+                            <span class="yt-rss-hide-read-tooltip">Als gelesen markierte Videos ausblenden</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        } else if (type === 'youtube-channel-id') {
+            innerContentHTML = `
+                <div class="yt-cid-container">
+                    <div class="yt-cid-input-row">
+                        <div class="yt-cid-input-wrap">
+                            <input type="text" class="yt-cid-input" placeholder="YouTube Kanal-URL, @Handle oder Video-Link einfügen…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="YouTube Kanal-URL oder Handle">
+                            <button type="button" class="yt-cid-input-clear-btn" title="Eingabe leeren" aria-label="Eingabe leeren" style="display:none;">×</button>
+                        </div>
+                        <button type="button" class="yt-cid-btn yt-cid-paste-btn" title="Aus Zwischenablage einfügen &amp; suchen" aria-label="Aus Zwischenablage einfügen">📋</button>
+                        <button type="button" class="yt-cid-btn yt-cid-find-btn" title="YouTube Channel-ID suchen">Suchen</button>
+                    </div>
+                    <div class="yt-cid-status" role="status" aria-live="polite"></div>
+                    <div class="yt-cid-result-card" style="display:none;">
+                        <div class="yt-cid-result-header">
+                            <span class="yt-cid-result-title"></span>
+                            <a class="yt-cid-result-ext-link" href="#" target="_blank" rel="noopener noreferrer" title="Kanal auf YouTube öffnen">↗</a>
+                        </div>
+                        <div class="yt-cid-result-id-row">
+                            <code class="yt-cid-result-id"></code>
+                            <button type="button" class="yt-cid-btn yt-cid-copy-btn" title="Channel-ID in die Zwischenablage kopieren">ID kopieren</button>
+                        </div>
+                    </div>
+                    <div class="yt-cid-history-section">
+                        <div class="yt-cid-history-header">
+                            <span class="yt-cid-history-heading">Verlauf</span>
+                            <button type="button" class="yt-cid-clear-history-btn" title="Gesamten Verlauf leeren" aria-label="Gesamten Verlauf leeren" style="display:none;">
+                                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>
+                            </button>
+                        </div>
+                        <div class="yt-cid-history-list">
+                            <div class="yt-cid-history-empty">Noch keine Abfragen. Füge oben einen YouTube-Kanallink ein, um die UC… Channel-ID zu finden.</div>
+                        </div>
                     </div>
                 </div>
             `;
@@ -4290,6 +4354,10 @@ document.addEventListener('DOMContentLoaded', () => {
                                 <li data-action="mark-yt-rss-as-unread">Angezeigte als ungelesen markieren</li>
                                 <li class="menu-separator"></li>
                                 <li data-action="manage-yt-rss-feeds">Kanäle &amp; Playlists verwalten</li>` : ''}
+                            ${type === 'youtube-channel-id' ? `
+                                <li data-action="yt-cid-clear-input">Eingabe &amp; Ergebnis leeren</li>
+                                <li class="menu-separator"></li>
+                                <li data-action="yt-cid-clear-history" class="menu-item-danger">Verlauf leeren</li>` : ''}
                             ${type === 'radio' ? `
                                 <li data-action="manage-radio-stations">URLs im aktuellen Tab verwalten</li>` : ''}
                             ${type === 'dice' ? `
@@ -4425,13 +4493,14 @@ document.addEventListener('DOMContentLoaded', () => {
                                    (type === 'translator' ? '#1f3347' :
                                    (type === 'video-player' ? '#1c2430' :
                                    (type === 'youtube-rss' ? '#1d232f' :
+                                   (type === 'youtube-channel-id' ? '#1f2633' :
                                    (type === 'calendar' ? '#c88a36' :
                                    (type === 'calculator' ? '#2b2d35' :
                                    (type === 'quote-of-the-day' ? '#1a2837' :
                                    (type === 'wikipedia' ? '#0d4840' :
                                    (type === 'browser-slideshow' ? '#1f242d' :
                                    (type === 'notes' ? '#fdff70' :
-                                   (type === 'todo' ? '#b13939' : '#a9dbe4'))))))))))))));
+                                   (type === 'todo' ? '#b13939' : '#a9dbe4')))))))))))))));
         colorInput.value = rgbToHex(widget.style.backgroundColor) || defaultWidgetColor;
         colorInput.addEventListener('input', (e) => {
             const opaqueColor = e.target.value;
@@ -4490,6 +4559,9 @@ document.addEventListener('DOMContentLoaded', () => {
         } else if (type === 'youtube-rss') {
             // NEU: Initialisiert das YouTube RSS-Feed-Widget (Inoreader-Stil mit Player & Auto-Erkennung)
             setupYouTubeRssWidget(widget, options);
+        } else if (type === 'youtube-channel-id') {
+            // NEU: Initialisiert das YouTube Channel-ID Finder Widget
+            setupYouTubeChannelIdWidget(widget, options);
         } else if (type === 'radio') {
             // NEU: Initialisiert das Radio-Widget mit seiner Logik
             setupRadioWidget(widget, options);
@@ -11491,6 +11563,43 @@ document.addEventListener('DOMContentLoaded', () => {
         return '';
     }
 
+    const CLAVIS_YOUTUBE_RESOLVER_URL = 'https://clavis-yt-resolver.bennyclavis.workers.dev';
+
+    async function resolveYouTubeChannelViaWorker(rawInput, timeoutMs = 8000) {
+        const query = String(rawInput || '').trim();
+        if (!query || !CLAVIS_YOUTUBE_RESOLVER_URL) return null;
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+            const res = await fetch(`${CLAVIS_YOUTUBE_RESOLVER_URL}/?q=${encodeURIComponent(query)}`, {
+                signal: controller.signal,
+                headers: { Accept: 'application/json' }
+            });
+            const data = await res.json().catch(() => null);
+            if (res.ok && data && data.ok && typeof data.channelId === 'string' && /^UC[a-zA-Z0-9_-]{20,26}$/.test(data.channelId)) {
+                return {
+                    ok: true,
+                    channelId: data.channelId,
+                    title: (data.title && String(data.title).trim()) || data.channelId,
+                    feedUrl: data.feedUrl || `https://www.youtube.com/feeds/videos.xml?channel_id=${encodeURIComponent(data.channelId)}`,
+                    source: data.source || 'worker'
+                };
+            }
+            if (res.status === 404 && data && data.ok === false) {
+                return {
+                    ok: false,
+                    notFound: true,
+                    error: (data.error && String(data.error).trim()) || ''
+                };
+            }
+            return null;
+        } catch (e) {
+            return null;
+        } finally {
+            clearTimeout(timer);
+        }
+    }
+
     async function fetchYouTubePageChannelInfoViaProxies(pageUrl) {
         const activeControllers = [];
         const fetchWithTimeout = async (targetUrl, timeoutMs = 13000) => {
@@ -11602,7 +11711,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // 3. Kurzform @Handle (z.B. "@heiseonline") -> vollständige YouTube-URL bauen
         let candidateUrl = input;
-        if (/^@[a-zA-Z0-9._-]{2,}$/.test(input)) {
+        if (/^@[^/?#\s]{2,}$/.test(input)) {
             candidateUrl = `https://www.youtube.com/${input}`;
         } else if (!/^https?:\/\//i.test(input)) {
             candidateUrl = `https://${input}`;
@@ -11681,14 +11790,26 @@ document.addEventListener('DOMContentLoaded', () => {
         const userPathMatch = urlObj.pathname.match(/^\/user\/([^/?#]+)/i);
         if (userPathMatch) {
             const username = decodeURIComponent(userPathMatch[1]);
-            const resolved = await fetchYouTubePageChannelInfoViaProxies(`https://www.youtube.com/user/${encodeURIComponent(username)}`);
-            if (resolved && resolved.channelId) {
+            const userPageUrl = `https://www.youtube.com/user/${encodeURIComponent(username)}`;
+            const workerRes = await resolveYouTubeChannelViaWorker(userPageUrl);
+            if (workerRes && workerRes.ok) {
                 return {
-                    url: `https://www.youtube.com/feeds/videos.xml?channel_id=${encodeURIComponent(resolved.channelId)}`,
-                    title: resolved.title || username,
+                    url: workerRes.feedUrl,
+                    title: workerRes.title || username,
                     kind: 'channel',
                     sourceInput: input
                 };
+            }
+            if (!(workerRes && workerRes.notFound)) {
+                const resolved = await fetchYouTubePageChannelInfoViaProxies(userPageUrl);
+                if (resolved && resolved.channelId) {
+                    return {
+                        url: `https://www.youtube.com/feeds/videos.xml?channel_id=${encodeURIComponent(resolved.channelId)}`,
+                        title: resolved.title || username,
+                        kind: 'channel',
+                        sourceInput: input
+                    };
+                }
             }
             return {
                 url: `https://www.youtube.com/feeds/videos.xml?user=${encodeURIComponent(username)}`,
@@ -11702,6 +11823,18 @@ document.addEventListener('DOMContentLoaded', () => {
         const videoId = extractYouTubeVideoId(candidateUrl);
         if (videoId) {
             const watchUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`;
+            const workerRes = await resolveYouTubeChannelViaWorker(watchUrl);
+            if (workerRes && workerRes.ok) {
+                return {
+                    url: workerRes.feedUrl,
+                    title: workerRes.title || workerRes.channelId,
+                    kind: 'channel',
+                    sourceInput: input
+                };
+            }
+            if (workerRes && workerRes.notFound) {
+                throw new Error(workerRes.error || 'Zu diesem Video konnte kein YouTube-Kanal gefunden werden.');
+            }
             const [oembed, directHtmlInfo] = await Promise.all([
                 fetchYouTubeOembedInfo(watchUrl),
                 fetchYouTubePageChannelInfoViaProxies(watchUrl)
@@ -11755,6 +11888,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (!canonicalPageUrl) {
             throw new Error('Der YouTube-Link konnte keinem Kanal und keiner Playlist zugeordnet werden.');
+        }
+
+        const workerPageRes = await resolveYouTubeChannelViaWorker(canonicalPageUrl);
+        if (workerPageRes && workerPageRes.ok) {
+            return {
+                url: workerPageRes.feedUrl,
+                title: workerPageRes.title || (handleMatch ? handleMatch[1] : input),
+                kind: 'channel',
+                sourceInput: input
+            };
+        }
+        if (workerPageRes && workerPageRes.notFound) {
+            throw new Error(workerPageRes.error || 'Für diesen Link konnte kein YouTube-Kanal gefunden werden.');
         }
 
         const pageInfo = await fetchYouTubePageChannelInfoViaProxies(canonicalPageUrl);
@@ -12456,6 +12602,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const contentArea = widget.querySelector('.yt-rss-content-area');
         const footerStatusEl = widget.querySelector('.yt-rss-footer-status');
+        const shuffleBtn = widget.querySelector('.yt-rss-shuffle-btn');
+        const shuffleTooltipEl = widget.querySelector('.yt-rss-shuffle-tooltip');
+        const autoplayBtn = widget.querySelector('.yt-rss-autoplay-btn');
+        const autoplayTooltipEl = widget.querySelector('.yt-rss-autoplay-tooltip');
 
         const saved = options.ytRssData || {};
         const initialFeeds = Array.isArray(saved.feeds)
@@ -12472,6 +12622,8 @@ document.addEventListener('DOMContentLoaded', () => {
             selectedFeedUrl: saved.selectedFeedUrl || 'all',
             sortOrder: initialSortOrder,
             hideShorts: Boolean(saved.hideShorts),
+            shuffleEnabled: Boolean(saved.shuffleEnabled),
+            autoplayEnabled: Boolean(saved.autoplayEnabled),
             volume: initialVolume,
             muted: Boolean(saved.muted),
             items: [],
@@ -12497,6 +12649,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 selectedFeedUrl: state.selectedFeedUrl,
                 sortOrder: state.sortOrder,
                 hideShorts: state.hideShorts,
+                shuffleEnabled: state.shuffleEnabled,
+                autoplayEnabled: state.autoplayEnabled,
                 volume: state.volume,
                 muted: state.muted
             })
@@ -12539,6 +12693,84 @@ document.addEventListener('DOMContentLoaded', () => {
         let inlineCurrentTime = 0;
         let inlineDuration = 0;
         let isSeekingInline = false;
+
+        // Zufallswiedergabe- & Autoplay-Verwaltung
+        let currentPlayId = 0;
+        let hasCurrentVideoPlayed = false;
+        let endedHandledForPlayId = -1;
+        let autoAdvanceTimeout = null;
+        let inlineIframeReady = false;
+        let theaterIframeReady = false;
+        const shufflePlayedKeys = new Set();
+        const playHistoryKeys = [];
+
+        const clearAutoAdvanceTimer = () => {
+            if (autoAdvanceTimeout) {
+                clearTimeout(autoAdvanceTimeout);
+                autoAdvanceTimeout = null;
+            }
+        };
+
+        const recordPlaybackHistory = (key, fromHistory = false) => {
+            if (!key) return;
+            shufflePlayedKeys.add(key);
+            if (!fromHistory && playHistoryKeys[playHistoryKeys.length - 1] !== key) {
+                playHistoryKeys.push(key);
+                if (playHistoryKeys.length > 200) {
+                    playHistoryKeys.shift();
+                }
+            }
+        };
+
+        const syncPlaybackModeUI = () => {
+            const shufflePairs = [[shuffleBtn, shuffleTooltipEl]];
+            const autoplayPairs = [[autoplayBtn, autoplayTooltipEl]];
+            if (state.theaterRefs) {
+                shufflePairs.push([state.theaterRefs.shuffleBtn, state.theaterRefs.shuffleTooltipEl]);
+                autoplayPairs.push([state.theaterRefs.autoplayBtn, state.theaterRefs.autoplayTooltipEl]);
+            }
+            shufflePairs.forEach(([btn, tip]) => {
+                if (btn) {
+                    btn.classList.toggle('active', state.shuffleEnabled);
+                    btn.setAttribute('aria-pressed', state.shuffleEnabled ? 'true' : 'false');
+                }
+                if (tip) {
+                    tip.textContent = state.shuffleEnabled ? 'Zufallswiedergabe: Ein' : 'Zufallswiedergabe: Aus';
+                }
+            });
+            autoplayPairs.forEach(([btn, tip]) => {
+                if (btn) {
+                    btn.classList.toggle('active', state.autoplayEnabled);
+                    btn.setAttribute('aria-pressed', state.autoplayEnabled ? 'true' : 'false');
+                }
+                if (tip) {
+                    tip.textContent = state.autoplayEnabled ? 'Autoplay: Ein' : 'Autoplay: Aus';
+                }
+            });
+        };
+
+        const toggleShuffleMode = () => {
+            state.shuffleEnabled = !state.shuffleEnabled;
+            shufflePlayedKeys.clear();
+            if (state.activeVideoKey) {
+                shufflePlayedKeys.add(state.activeVideoKey);
+            }
+            syncPlaybackModeUI();
+            setFooterStatus(state.shuffleEnabled ? 'Zufallswiedergabe: EIN' : 'Zufallswiedergabe: AUS', 2200);
+            markAsDirty();
+            saveState();
+        };
+
+        const toggleAutoplayMode = () => {
+            state.autoplayEnabled = !state.autoplayEnabled;
+            if (!state.autoplayEnabled) {
+                clearAutoAdvanceTimer();
+            }
+            syncPlaybackModeUI();
+            setFooterStatus(state.autoplayEnabled ? 'Autoplay: EIN' : 'Autoplay: AUS', 2200);
+            markAsDirty();
+            saveState();
+        };
 
         const formatYtDuration = (sec) => {
             if (!Number.isFinite(sec) || sec < 0) return '00:00';
@@ -12625,6 +12857,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (!iframe || !iframe.contentWindow) return;
                 try {
                     iframe.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), '*');
+                    iframe.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'addEventListener', args: ['onStateChange'] }), '*');
                 } catch (e) {}
                 applyVolumeToIframe(iframe);
             };
@@ -12644,21 +12877,41 @@ document.addEventListener('DOMContentLoaded', () => {
             if (typeof event.data !== 'string') return;
             try {
                 const payload = JSON.parse(event.data);
-                if (payload && (payload.event === 'onReady' || payload.event === 'initialDelivery')) {
+                if (!payload || typeof payload !== 'object') return;
+                if (activeIframe === playerIframe) {
+                    inlineIframeReady = true;
+                } else {
+                    theaterIframeReady = true;
+                }
+                if (payload.event === 'onReady' || payload.event === 'initialDelivery') {
                     applyVolumeToIframe(activeIframe);
                 }
-                if (payload && (payload.event === 'infoDelivery' || payload.event === 'initialDelivery') && payload.info) {
-                    if (activeIframe === playerIframe) {
+
+                let detectedState = null;
+                let isInitialEvent = false;
+                if ((payload.event === 'infoDelivery' || payload.event === 'initialDelivery') && payload.info) {
+                    isInitialEvent = payload.event === 'initialDelivery';
+                    if (typeof payload.info.playerState === 'number') {
+                        detectedState = payload.info.playerState;
+                    }
+                } else if (payload.event === 'onStateChange' && typeof payload.info === 'number') {
+                    detectedState = payload.info;
+                }
+
+                if (detectedState === 1) {
+                    hasCurrentVideoPlayed = true;
+                }
+
+                if (activeIframe === playerIframe) {
+                    if (detectedState === 1) {
+                        inlineIsPaused = false;
+                        updateInlinePlayPauseBtn();
+                    } else if (detectedState === 2 || detectedState === 0) {
+                        inlineIsPaused = true;
+                        updateInlinePlayPauseBtn();
+                    }
+                    if ((payload.event === 'infoDelivery' || payload.event === 'initialDelivery') && payload.info) {
                         const info = payload.info;
-                        if (typeof info.playerState === 'number') {
-                            if (info.playerState === 1) {
-                                inlineIsPaused = false;
-                                updateInlinePlayPauseBtn();
-                            } else if (info.playerState === 2 || info.playerState === 0) {
-                                inlineIsPaused = true;
-                                updateInlinePlayPauseBtn();
-                            }
-                        }
                         let timeChanged = false;
                         if (typeof info.duration === 'number' && info.duration > 0) {
                             inlineDuration = info.duration;
@@ -12680,6 +12933,23 @@ document.addEventListener('DOMContentLoaded', () => {
                             updateInlineSeekUI();
                         }
                     }
+                }
+
+                if (
+                    detectedState === 0 &&
+                    !isInitialEvent &&
+                    state.autoplayEnabled &&
+                    hasCurrentVideoPlayed &&
+                    endedHandledForPlayId !== currentPlayId
+                ) {
+                    endedHandledForPlayId = currentPlayId;
+                    clearAutoAdvanceTimer();
+                    autoAdvanceTimeout = setTimeout(() => {
+                        autoAdvanceTimeout = null;
+                        if (state.autoplayEnabled && getActivePlayerIframe()) {
+                            playAdjacentVideo(1, { isAuto: true });
+                        }
+                    }, 220);
                 }
             } catch (e) {}
         };
@@ -12862,7 +13132,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const visible = getVisibleItems();
             const readSet = new Set(getYtRssStoredIds('clavisYtRssReadIds'));
             const unreadCount = visible.filter(it => !readSet.has(getYtVideoKey(it))).length;
-            const summary = `${visible.length} Videos · ${unreadCount} ungelesen`;
+            const summary = `${visible.length} ${visible.length === 1 ? 'Video' : 'Videos'} · ${unreadCount} ungelesen`;
             if (footerStatusEl) footerStatusEl.textContent = summary;
             if (state.theaterRefs && state.theaterRefs.footerStatusEl) {
                 state.theaterRefs.footerStatusEl.textContent = summary;
@@ -12900,6 +13170,9 @@ document.addEventListener('DOMContentLoaded', () => {
             if (state.theaterRefs && state.theaterRefs.shortsToggleBtn) {
                 state.theaterRefs.shortsToggleBtn.classList.toggle('active', state.hideShorts);
                 state.theaterRefs.shortsToggleBtn.textContent = state.hideShorts ? 'Ohne Shorts' : 'Shorts';
+                state.theaterRefs.shortsToggleBtn.title = state.hideShorts
+                    ? 'Shorts sind ausgeblendet – klicken zum Einblenden'
+                    : 'YouTube Shorts ausblenden';
             }
 
             const sortSelects = [sortSelect];
@@ -12912,7 +13185,10 @@ document.addEventListener('DOMContentLoaded', () => {
         };
 
         const closeInlinePlayer = () => {
+            clearAutoAdvanceTimer();
             clearIframeSyncTimers();
+            inlineIframeReady = false;
+            hasCurrentVideoPlayed = false;
             resetInlineSeekUI();
             if (playerIframe) {
                 playerIframe.onload = null;
@@ -12925,19 +13201,51 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         };
 
-        const playVideoInInlinePlayer = (item) => {
+        const playVideoInInlinePlayer = (item, playOpts = {}) => {
             if (!item) return;
+            clearAutoAdvanceTimer();
+            currentPlayId += 1;
+            hasCurrentVideoPlayed = false;
             const key = getYtVideoKey(item);
             state.activeVideoKey = key;
+            recordPlaybackHistory(key, Boolean(playOpts.fromHistory));
             markVideoReadState(item, true);
 
             if (item.videoId && playerIframe && playerPanel) {
+                const canReuseIframe = (
+                    playerPanel.classList.contains('active') &&
+                    inlineIframeReady &&
+                    playerIframe.src &&
+                    playerIframe.src !== 'about:blank'
+                );
                 playerPanel.classList.add('active');
                 inlineIsPaused = false;
                 resetInlineSeekUI();
                 updateInlinePlayPauseBtn();
-                syncIframeHandshakeAndVolume(playerIframe);
-                playerIframe.src = buildEmbedUrl(item.videoId, false);
+                if (canReuseIframe) {
+                    const expectedPlayId = currentPlayId;
+                    clearIframeSyncTimers();
+                    sendYouTubePlayerCommand(playerIframe, 'loadVideoById', [item.videoId]);
+                    applyVolumeToIframe(playerIframe);
+                    const tPlay = setTimeout(() => {
+                        iframeSyncTimers.delete(tPlay);
+                        if (currentPlayId === expectedPlayId && !hasCurrentVideoPlayed) {
+                            sendYouTubePlayerCommand(playerIframe, 'playVideo', []);
+                        }
+                    }, 260);
+                    const tVol = setTimeout(() => {
+                        iframeSyncTimers.delete(tVol);
+                        if (currentPlayId === expectedPlayId) {
+                            applyVolumeToIframe(playerIframe);
+                        }
+                    }, 550);
+                    iframeSyncTimers.add(tPlay);
+                    iframeSyncTimers.add(tVol);
+                } else {
+                    inlineIframeReady = false;
+                    syncIframeHandshakeAndVolume(playerIframe);
+                    playerIframe.src = buildEmbedUrl(item.videoId, false);
+                }
                 updateVolumeUI(false);
                 if (playerNowPlaying) {
                     playerNowPlaying.textContent = `${item.author ? `${item.author}: ` : ''}${item.title}`;
@@ -12952,20 +13260,49 @@ document.addEventListener('DOMContentLoaded', () => {
             state.renderAllViews();
         };
 
-        const playVideoInTheater = (item) => {
+        const playVideoInTheater = (item, playOpts = {}) => {
             if (!state.theaterRefs || !item) return;
+            clearAutoAdvanceTimer();
+            currentPlayId += 1;
+            hasCurrentVideoPlayed = false;
             const key = getYtVideoKey(item);
             state.activeVideoKey = key;
+            recordPlaybackHistory(key, Boolean(playOpts.fromHistory));
             markVideoReadState(item, true);
 
             const refs = state.theaterRefs;
             if (item.videoId) {
-                refs.stageEl.innerHTML = `<iframe class="yt-rss-player-iframe" src="${escapeYtRssHtml(buildEmbedUrl(item.videoId, true))}" title="${escapeYtRssHtml(item.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
-                const theaterIframe = refs.stageEl.querySelector('.yt-rss-player-iframe');
-                if (theaterIframe) {
-                    syncIframeHandshakeAndVolume(theaterIframe);
+                const existingIframe = refs.stageEl.querySelector('.yt-rss-player-iframe');
+                if (existingIframe && theaterIframeReady) {
+                    const expectedPlayId = currentPlayId;
+                    clearIframeSyncTimers();
+                    existingIframe.title = item.title || 'YouTube Video-Player';
+                    sendYouTubePlayerCommand(existingIframe, 'loadVideoById', [item.videoId]);
+                    applyVolumeToIframe(existingIframe);
+                    const tPlay = setTimeout(() => {
+                        iframeSyncTimers.delete(tPlay);
+                        if (currentPlayId === expectedPlayId && !hasCurrentVideoPlayed) {
+                            sendYouTubePlayerCommand(existingIframe, 'playVideo', []);
+                        }
+                    }, 260);
+                    const tVol = setTimeout(() => {
+                        iframeSyncTimers.delete(tVol);
+                        if (currentPlayId === expectedPlayId) {
+                            applyVolumeToIframe(existingIframe);
+                        }
+                    }, 550);
+                    iframeSyncTimers.add(tPlay);
+                    iframeSyncTimers.add(tVol);
+                } else {
+                    theaterIframeReady = false;
+                    refs.stageEl.innerHTML = `<iframe class="yt-rss-player-iframe" src="${escapeYtRssHtml(buildEmbedUrl(item.videoId, true))}" title="${escapeYtRssHtml(item.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+                    const theaterIframe = refs.stageEl.querySelector('.yt-rss-player-iframe');
+                    if (theaterIframe) {
+                        syncIframeHandshakeAndVolume(theaterIframe);
+                    }
                 }
             } else {
+                theaterIframeReady = false;
                 refs.stageEl.innerHTML = `<div class="yt-rss-theater-empty-stage">Dieses Video konnte nicht eingebettet werden.<br><a href="${escapeYtRssHtml(item.link)}" target="_blank" rel="noopener noreferrer" style="color:#ff6b6b;">Direkt auf YouTube ansehen ↗</a></div>`;
             }
 
@@ -12994,18 +13331,89 @@ document.addEventListener('DOMContentLoaded', () => {
             state.renderAllViews();
         };
 
-        const playAdjacentVideo = (delta) => {
+        const playAdjacentVideo = (delta, playOpts = {}) => {
+            const isAuto = Boolean(playOpts.isAuto);
             const visible = getVisibleItems();
-            if (!visible.length) return;
-            const currentIdx = visible.findIndex(it => getYtVideoKey(it) === state.activeVideoKey);
-            let nextIdx = currentIdx === -1 ? 0 : currentIdx + delta;
-            if (nextIdx < 0) nextIdx = visible.length - 1;
-            if (nextIdx >= visible.length) nextIdx = 0;
-            const targetItem = visible[nextIdx];
-            if (state.theaterOverlay) {
-                playVideoInTheater(targetItem);
+            const pool = isAuto ? visible.filter(it => Boolean(it.videoId)) : visible;
+            if (!pool.length) return;
+
+            let targetItem = null;
+            let fromHistory = false;
+
+            if (state.shuffleEnabled) {
+                if (delta < 0) {
+                    const poolByKey = new Map(pool.map(it => [getYtVideoKey(it), it]));
+                    for (let i = playHistoryKeys.length - 1; i >= 0; i--) {
+                        const histKey = playHistoryKeys[i];
+                        if (histKey !== state.activeVideoKey && poolByKey.has(histKey)) {
+                            targetItem = poolByKey.get(histKey);
+                            playHistoryKeys.splice(i + 1);
+                            fromHistory = true;
+                            break;
+                        }
+                    }
+                    if (!targetItem) {
+                        const others = pool.filter(it => getYtVideoKey(it) !== state.activeVideoKey);
+                        targetItem = others.length ? others[Math.floor(Math.random() * others.length)] : pool[0];
+                    }
+                } else {
+                    let candidates = pool.filter(it => {
+                        const k = getYtVideoKey(it);
+                        return k !== state.activeVideoKey && !shufflePlayedKeys.has(k);
+                    });
+                    if (!candidates.length) {
+                        shufflePlayedKeys.clear();
+                        if (state.activeVideoKey) {
+                            shufflePlayedKeys.add(state.activeVideoKey);
+                        }
+                        candidates = pool.filter(it => getYtVideoKey(it) !== state.activeVideoKey);
+                    }
+                    if (!candidates.length) {
+                        if (isAuto) {
+                            setFooterStatus('Autoplay: Kein weiteres Video in der Liste', 3000);
+                            return;
+                        }
+                        targetItem = pool[0];
+                    } else {
+                        targetItem = candidates[Math.floor(Math.random() * candidates.length)];
+                    }
+                }
             } else {
-                playVideoInInlinePlayer(targetItem);
+                if (delta > 0 && state.sortOrder === 'unread') {
+                    const readSet = new Set(getYtRssStoredIds('clavisYtRssReadIds'));
+                    const nextUnread = pool.find(it => {
+                        const k = getYtVideoKey(it);
+                        return k !== state.activeVideoKey && !readSet.has(k);
+                    });
+                    if (nextUnread) {
+                        targetItem = nextUnread;
+                    }
+                }
+                if (!targetItem) {
+                    const currentIdx = pool.findIndex(it => getYtVideoKey(it) === state.activeVideoKey);
+                    if (isAuto) {
+                        if (currentIdx === -1) {
+                            targetItem = pool[0];
+                        } else if (currentIdx + 1 < pool.length) {
+                            targetItem = pool[currentIdx + 1];
+                        } else {
+                            setFooterStatus('Autoplay: Ende der Videoliste erreicht', 3500);
+                            return;
+                        }
+                    } else {
+                        let nextIdx = currentIdx === -1 ? 0 : currentIdx + delta;
+                        if (nextIdx < 0) nextIdx = pool.length - 1;
+                        if (nextIdx >= pool.length) nextIdx = 0;
+                        targetItem = pool[nextIdx];
+                    }
+                }
+            }
+
+            if (!targetItem) return;
+            if (state.theaterOverlay) {
+                playVideoInTheater(targetItem, { fromHistory });
+            } else {
+                playVideoInInlinePlayer(targetItem, { fromHistory });
             }
         };
 
@@ -13117,6 +13525,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const closeTheater = () => {
             if (!state.theaterOverlay) return;
+            clearAutoAdvanceTimer();
+            clearIframeSyncTimers();
+            theaterIframeReady = false;
+            hasCurrentVideoPlayed = false;
             if (state.theaterRefs && state.theaterRefs.onKeyDown) {
                 document.removeEventListener('keydown', state.theaterRefs.onKeyDown);
             }
@@ -13137,8 +13549,14 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             // Inline-Player pausieren/leeren, damit kein doppelter Ton läuft
+            clearAutoAdvanceTimer();
+            inlineIframeReady = false;
+            theaterIframeReady = false;
             const currentInlineItem = initialItem || state.items.find(it => getYtVideoKey(it) === state.activeVideoKey) || null;
-            if (playerIframe) playerIframe.src = 'about:blank';
+            if (playerIframe) {
+                playerIframe.onload = null;
+                playerIframe.src = 'about:blank';
+            }
             if (playerPanel) playerPanel.classList.remove('active');
 
             const widgetTitle = (widget.querySelector('.widget-name') && widget.querySelector('.widget-name').textContent) || 'YouTube RSS-Feeds';
@@ -13200,11 +13618,25 @@ document.addEventListener('DOMContentLoaded', () => {
                             <div class="yt-rss-theater-sidebar-list"></div>
                             <div class="yt-rss-theater-sidebar-footer">
                                 <span class="yt-rss-footer-status yt-rss-theater-footer-status"></span>
-                                <div class="yt-rss-hide-read-wrapper">
-                                    <button type="button" class="yt-rss-hide-read-btn yt-rss-theater-trash-btn" aria-label="Als gelesen markierte Videos ausblenden">
-                                        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>
-                                    </button>
-                                    <span class="yt-rss-hide-read-tooltip">Als gelesen markierte Videos ausblenden</span>
+                                <div class="yt-rss-footer-actions">
+                                    <div class="yt-rss-footer-btn-wrapper">
+                                        <button type="button" class="yt-rss-footer-icon-btn yt-rss-theater-shuffle-btn" aria-label="Zufallswiedergabe umschalten" aria-pressed="false">
+                                            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>
+                                        </button>
+                                        <span class="yt-rss-footer-tooltip yt-rss-theater-shuffle-tooltip">Zufallswiedergabe: Aus</span>
+                                    </div>
+                                    <div class="yt-rss-footer-btn-wrapper">
+                                        <button type="button" class="yt-rss-footer-icon-btn yt-rss-theater-autoplay-btn" aria-label="Autoplay (nächstes Video) umschalten" aria-pressed="false">
+                                            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><polyline points="21 3 21 9 15 9"></polyline><polygon points="10 8.5 15.5 12 10 15.5 10 8.5" fill="currentColor" stroke="none"></polygon></svg>
+                                        </button>
+                                        <span class="yt-rss-footer-tooltip yt-rss-theater-autoplay-tooltip">Autoplay: Aus</span>
+                                    </div>
+                                    <div class="yt-rss-hide-read-wrapper">
+                                        <button type="button" class="yt-rss-hide-read-btn yt-rss-theater-trash-btn" aria-label="Als gelesen markierte Videos ausblenden">
+                                            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>
+                                        </button>
+                                        <span class="yt-rss-hide-read-tooltip">Als gelesen markierte Videos ausblenden</span>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -13239,6 +13671,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 descEl: overlay.querySelector('.yt-rss-theater-desc'),
                 listEl: overlay.querySelector('.yt-rss-theater-sidebar-list'),
                 footerStatusEl: overlay.querySelector('.yt-rss-theater-footer-status'),
+                shuffleBtn: overlay.querySelector('.yt-rss-theater-shuffle-btn'),
+                shuffleTooltipEl: overlay.querySelector('.yt-rss-theater-shuffle-tooltip'),
+                autoplayBtn: overlay.querySelector('.yt-rss-theater-autoplay-btn'),
+                autoplayTooltipEl: overlay.querySelector('.yt-rss-theater-autoplay-tooltip'),
                 trashBtn: overlay.querySelector('.yt-rss-theater-trash-btn'),
                 onKeyDown
             };
@@ -13247,6 +13683,7 @@ document.addEventListener('DOMContentLoaded', () => {
             state.theaterRefs = refs;
             bindVolumeControlGroup(refs.volumeControls);
             updateVolumeUI(false);
+            syncPlaybackModeUI();
 
             refs.closeBtn.addEventListener('click', closeTheater);
             overlay.addEventListener('click', (e) => { if (e.target === overlay) closeTheater(); });
@@ -13273,6 +13710,8 @@ document.addEventListener('DOMContentLoaded', () => {
             refs.refreshBtn.addEventListener('click', () => state.fetchFeeds(true));
             refs.unreadBtn.addEventListener('click', () => markAllYouTubeRssAsUnread(widget));
             refs.manageBtn.addEventListener('click', () => openYouTubeRssFeedManager(widget));
+            if (refs.shuffleBtn) refs.shuffleBtn.addEventListener('click', toggleShuffleMode);
+            if (refs.autoplayBtn) refs.autoplayBtn.addEventListener('click', toggleAutoplayMode);
             refs.trashBtn.addEventListener('click', () => hideReadYouTubeRssItems(widget));
             refs.prevBtn.addEventListener('click', () => playAdjacentVideo(-1));
             refs.nextBtn.addEventListener('click', () => playAdjacentVideo(1));
@@ -13283,7 +13722,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
             renderAllViews();
 
-            const autoPlayTarget = currentInlineItem || getVisibleItems()[0] || null;
+            const visibleForTheater = getVisibleItems();
+            const autoPlayTarget = currentInlineItem || (
+                state.shuffleEnabled && visibleForTheater.length
+                    ? visibleForTheater[Math.floor(Math.random() * visibleForTheater.length)]
+                    : visibleForTheater[0]
+            ) || null;
             if (autoPlayTarget) {
                 playVideoInTheater(autoPlayTarget);
             }
@@ -13343,10 +13787,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 clearInterval(state.intervalId);
                 state.intervalId = null;
             }
+            clearAutoAdvanceTimer();
             clearIframeSyncTimers();
             clearTimeout(volumeSaveTimeout);
             clearTimeout(volumeTooltipTimeout);
             window.removeEventListener('message', onYouTubeWindowMessage);
+            inlineIframeReady = false;
+            theaterIframeReady = false;
             if (playerIframe) {
                 playerIframe.onload = null;
                 playerIframe.src = 'about:blank';
@@ -13355,6 +13802,13 @@ document.addEventListener('DOMContentLoaded', () => {
         };
 
         // Toolbar- & Player-Events im Widget verdrahten
+        syncPlaybackModeUI();
+        if (shuffleBtn) {
+            shuffleBtn.addEventListener('click', toggleShuffleMode);
+        }
+        if (autoplayBtn) {
+            autoplayBtn.addEventListener('click', toggleAutoplayMode);
+        }
         if (filterSelect) {
             filterSelect.addEventListener('change', () => {
                 state.selectedFeedUrl = filterSelect.value;
@@ -13455,6 +13909,524 @@ document.addEventListener('DOMContentLoaded', () => {
             state.needsInitialFetch = true;
             contentArea.innerHTML = '<div class="yt-rss-loading-message">Lade YouTube-Videos beim Öffnen des Tabs…</div>';
         }
+    }
+
+    // --- NEU: YOUTUBE CHANNEL-ID FINDER WIDGET ---
+    async function copyYtTextToClipboard(text) {
+        const str = String(text || '');
+        if (!str) return false;
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function' && window.isSecureContext) {
+            try {
+                await navigator.clipboard.writeText(str);
+                return true;
+            } catch (e) {}
+        }
+        // iOS- / Safari- / Nicht-HTTPS-Fallback über eine temporäre auswählbare Textarea
+        try {
+            const ta = document.createElement('textarea');
+            ta.value = str;
+            ta.setAttribute('readonly', '');
+            ta.contentEditable = 'true';
+            ta.style.position = 'fixed';
+            ta.style.top = '0';
+            ta.style.left = '-9999px';
+            ta.style.fontSize = '16px';
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            ta.setSelectionRange(0, str.length);
+            const ok = document.execCommand('copy');
+            document.body.removeChild(ta);
+            return Boolean(ok);
+        } catch (e) {
+            return false;
+        }
+    }
+
+    async function resolveYouTubeChannelId(rawInput) {
+        const input = String(rawInput || '').trim();
+        if (!input) {
+            throw new Error('Bitte eine YouTube Kanal-URL, ein @Handle oder einen Video-Link einfügen.');
+        }
+
+        const fetchOptionalChannelTitle = async (channelId) => {
+            try {
+                const workerRes = await resolveYouTubeChannelViaWorker(channelId, 4500);
+                if (workerRes && workerRes.ok && workerRes.title && workerRes.title !== channelId) {
+                    return workerRes.title;
+                }
+                const info = await Promise.race([
+                    fetchYouTubePageChannelInfoViaProxies(`https://www.youtube.com/channel/${encodeURIComponent(channelId)}`),
+                    new Promise(resolve => setTimeout(() => resolve(null), 3500))
+                ]);
+                return (info && info.title) || 'YouTube Kanal';
+            } catch (e) {
+                return 'YouTube Kanal';
+            }
+        };
+
+        // 1. Direkte UC... Channel-ID
+        if (/^UC[a-zA-Z0-9_-]{20,26}$/.test(input)) {
+            return {
+                channelId: input,
+                title: await fetchOptionalChannelTitle(input),
+                sourceInput: input
+            };
+        }
+
+        // 2. Vollständige URL für @Handle oder Eingaben ohne Protokoll erstellen
+        let candidateUrl = input;
+        if (/^@[^/?#\s]{2,}$/.test(input)) {
+            candidateUrl = `https://www.youtube.com/${input}`;
+        } else if (!/^https?:\/\//i.test(input)) {
+            candidateUrl = `https://${input}`;
+        }
+
+        let urlObj;
+        try {
+            urlObj = new URL(candidateUrl);
+        } catch (e) {
+            throw new Error('Ungültige URL. Bitte einen gültigen YouTube Kanal-Link, ein @Handle oder einen Video-Link einfügen.');
+        }
+
+        const host = urlObj.hostname.replace(/^www\./i, '').toLowerCase();
+        const isYouTubeHost = host === 'youtube.com' || host === 'm.youtube.com' || host === 'music.youtube.com' || host === 'youtu.be' || host === 'youtube-nocookie.com';
+        if (!isYouTubeHost) {
+            throw new Error('Bitte einen YouTube-Link (youtube.com oder youtu.be) oder ein @Handle einfügen.');
+        }
+
+        // 3. Direkte RSS-Feed-URL (?channel_id=UC...)
+        const rssChannelId = urlObj.searchParams.get('channel_id');
+        if (rssChannelId && /^UC[a-zA-Z0-9_-]{20,26}$/.test(rssChannelId)) {
+            return {
+                channelId: rssChannelId,
+                title: await fetchOptionalChannelTitle(rssChannelId),
+                sourceInput: input
+            };
+        }
+
+        // 4. Direkte /channel/UC...-URL
+        const channelPathMatch = urlObj.pathname.match(/\/channel\/(UC[a-zA-Z0-9_-]{20,26})/i);
+        if (channelPathMatch) {
+            const channelId = channelPathMatch[1];
+            return {
+                channelId,
+                title: await fetchOptionalChannelTitle(channelId),
+                sourceInput: input
+            };
+        }
+
+        // 5. Video- / Shorts-Link (funktioniert auch bei vorhandenem ?list=...)
+        const videoId = extractYouTubeVideoId(candidateUrl);
+        if (videoId) {
+            const watchUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`;
+            const workerRes = await resolveYouTubeChannelViaWorker(watchUrl);
+            if (workerRes && workerRes.ok) {
+                return {
+                    channelId: workerRes.channelId,
+                    title: workerRes.title || workerRes.channelId,
+                    sourceInput: input
+                };
+            }
+            if (workerRes && workerRes.notFound) {
+                throw new Error(workerRes.error || 'Zu diesem Video konnte kein YouTube-Kanal gefunden werden.');
+            }
+            const [oembed, directHtmlInfo] = await Promise.all([
+                fetchYouTubeOembedInfo(watchUrl),
+                fetchYouTubePageChannelInfoViaProxies(watchUrl)
+            ]);
+            if (directHtmlInfo && directHtmlInfo.channelId) {
+                return {
+                    channelId: directHtmlInfo.channelId,
+                    title: (oembed && oembed.author_name) || directHtmlInfo.title || directHtmlInfo.channelId,
+                    sourceInput: input
+                };
+            }
+            if (oembed && oembed.author_url) {
+                const authorChMatch = oembed.author_url.match(/\/channel\/(UC[a-zA-Z0-9_-]{20,26})/i);
+                if (authorChMatch) {
+                    return {
+                        channelId: authorChMatch[1],
+                        title: oembed.author_name || authorChMatch[1],
+                        sourceInput: input
+                    };
+                }
+                const authorInfo = await fetchYouTubePageChannelInfoViaProxies(oembed.author_url);
+                if (authorInfo && authorInfo.channelId) {
+                    return {
+                        channelId: authorInfo.channelId,
+                        title: oembed.author_name || authorInfo.title || authorInfo.channelId,
+                        sourceInput: input
+                    };
+                }
+            }
+            throw new Error(
+                'Die Channel-ID konnte aus diesem Video-Link gerade nicht ermittelt werden. ' +
+                'Tipp: Öffne den Kanal auf YouTube → „...mehr“ → „Kanal teilen“ → „Kanal-ID kopieren“.'
+            );
+        }
+
+        // 6. @Handle, /user/, /c/ oder benutzerdefinierter Kanalpfad
+        let canonicalPageUrl = '';
+        const handleMatch = urlObj.pathname.match(/^\/(@[^/?#]+)/);
+        const userMatch = urlObj.pathname.match(/^\/user\/([^/?#]+)/i);
+        const customCMatch = urlObj.pathname.match(/^\/c\/([^/?#]+)/i);
+        const genericSegMatch = urlObj.pathname.match(/^\/([^/?#]+)/);
+
+        if (handleMatch) {
+            canonicalPageUrl = `https://www.youtube.com/${handleMatch[1]}`;
+        } else if (userMatch) {
+            canonicalPageUrl = `https://www.youtube.com/user/${userMatch[1]}`;
+        } else if (customCMatch) {
+            canonicalPageUrl = `https://www.youtube.com/c/${customCMatch[1]}`;
+        } else if (genericSegMatch && !['watch', 'results', 'feed', 'gaming', 'shorts', 'playlist'].includes(genericSegMatch[1].toLowerCase())) {
+            canonicalPageUrl = `https://www.youtube.com/${genericSegMatch[1]}`;
+        }
+
+        if (!canonicalPageUrl) {
+            throw new Error('Dieser Link verweist auf keinen YouTube-Kanal und kein Video.');
+        }
+
+        const workerPageRes = await resolveYouTubeChannelViaWorker(canonicalPageUrl);
+        if (workerPageRes && workerPageRes.ok) {
+            return {
+                channelId: workerPageRes.channelId,
+                title: workerPageRes.title || (handleMatch ? handleMatch[1] : 'YouTube Kanal'),
+                sourceInput: input
+            };
+        }
+        if (workerPageRes && workerPageRes.notFound) {
+            throw new Error(workerPageRes.error || 'Für diesen Link konnte kein YouTube-Kanal gefunden werden.');
+        }
+
+        const pageInfo = await fetchYouTubePageChannelInfoViaProxies(canonicalPageUrl);
+        if (pageInfo && pageInfo.channelId) {
+            return {
+                channelId: pageInfo.channelId,
+                title: pageInfo.title || (handleMatch ? handleMatch[1] : 'YouTube Kanal'),
+                sourceInput: input
+            };
+        }
+
+        throw new Error(
+            'Die Channel-ID konnte gerade nicht automatisch ermittelt werden (YouTube begrenzt zeitweise Proxy-Abfragen). ' +
+            'Tipp: Öffne den Kanal auf YouTube → „...mehr“ → „Kanal teilen“ → „Kanal-ID kopieren“.'
+        );
+    }
+
+    function setupYouTubeChannelIdWidget(widget, options = {}) {
+        const inputEl = widget.querySelector('.yt-cid-input');
+        const inputClearBtn = widget.querySelector('.yt-cid-input-clear-btn');
+        const pasteBtn = widget.querySelector('.yt-cid-paste-btn');
+        const findBtn = widget.querySelector('.yt-cid-find-btn');
+        const statusEl = widget.querySelector('.yt-cid-status');
+        const resultCard = widget.querySelector('.yt-cid-result-card');
+        const resultTitleEl = widget.querySelector('.yt-cid-result-title');
+        const resultExtLink = widget.querySelector('.yt-cid-result-ext-link');
+        const resultIdEl = widget.querySelector('.yt-cid-result-id');
+        const copyBtn = widget.querySelector('.yt-cid-copy-btn');
+        const historyHeadingEl = widget.querySelector('.yt-cid-history-heading');
+        const clearHistoryBtn = widget.querySelector('.yt-cid-clear-history-btn');
+        const historyListEl = widget.querySelector('.yt-cid-history-list');
+
+        const saved = options.ytCidData || {};
+        const initialHistory = Array.isArray(saved.history)
+            ? saved.history
+                .filter(entry => entry && typeof entry.channelId === 'string' && /^UC[a-zA-Z0-9_-]{20,26}$/.test(entry.channelId.trim()))
+                .map(entry => ({
+                    channelId: entry.channelId.trim(),
+                    title: (entry.title && String(entry.title).trim()) || 'YouTube Kanal',
+                    sourceInput: (entry.sourceInput && String(entry.sourceInput).trim()) || '',
+                    timestamp: typeof entry.timestamp === 'number' ? entry.timestamp : Date.now()
+                }))
+                .slice(0, 50)
+            : [];
+
+        const state = {
+            history: initialHistory,
+            currentResult: null,
+            isLoading: false,
+            clearCurrent: null,
+            clearHistory: null,
+            getSerializableState: () => ({
+                history: state.history.slice(0, 50).map(item => ({
+                    channelId: item.channelId,
+                    title: item.title,
+                    sourceInput: item.sourceInput,
+                    timestamp: item.timestamp
+                }))
+            })
+        };
+        widget.ytCidState = state;
+
+        let statusTimer = null;
+        const setStatus = (msg, kind = 'info', autoHideMs = 0) => {
+            clearTimeout(statusTimer);
+            if (!statusEl) return;
+            if (!msg) {
+                statusEl.textContent = '';
+                statusEl.className = 'yt-cid-status';
+                return;
+            }
+            statusEl.textContent = msg;
+            statusEl.className = `yt-cid-status show ${kind}`;
+            if (autoHideMs > 0) {
+                statusTimer = setTimeout(() => {
+                    statusEl.textContent = '';
+                    statusEl.className = 'yt-cid-status';
+                }, autoHideMs);
+            }
+        };
+
+        const updateInputClearVisibility = () => {
+            if (inputClearBtn && inputEl) {
+                inputClearBtn.style.display = inputEl.value.length > 0 ? 'inline-flex' : 'none';
+            }
+        };
+
+        const renderResult = (result) => {
+            state.currentResult = result || null;
+            if (!resultCard) return;
+            if (!result || !result.channelId) {
+                resultCard.style.display = 'none';
+                return;
+            }
+            resultCard.style.display = 'flex';
+            if (resultTitleEl) {
+                resultTitleEl.textContent = result.title || 'YouTube Kanal';
+                resultTitleEl.title = result.title || result.channelId;
+            }
+            if (resultIdEl) {
+                resultIdEl.textContent = result.channelId;
+                resultIdEl.title = result.channelId;
+            }
+            if (resultExtLink) {
+                resultExtLink.href = `https://www.youtube.com/channel/${encodeURIComponent(result.channelId)}`;
+            }
+            if (copyBtn) {
+                copyBtn.textContent = 'ID kopieren';
+                copyBtn.classList.remove('copied');
+            }
+        };
+
+        const renderHistory = () => {
+            if (historyHeadingEl) {
+                historyHeadingEl.textContent = state.history.length > 0
+                    ? `Verlauf (${state.history.length})`
+                    : 'Verlauf';
+            }
+            if (clearHistoryBtn) {
+                clearHistoryBtn.style.display = state.history.length > 0 ? 'inline-flex' : 'none';
+            }
+            if (!historyListEl) return;
+            historyListEl.innerHTML = '';
+
+            if (state.history.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'yt-cid-history-empty';
+                empty.textContent = 'Noch keine Abfragen. Füge oben einen YouTube-Kanallink ein, um die UC… Channel-ID zu finden.';
+                historyListEl.appendChild(empty);
+                return;
+            }
+
+            const frag = document.createDocumentFragment();
+            state.history.forEach((entry, idx) => {
+                const row = document.createElement('div');
+                row.className = 'yt-cid-history-item';
+
+                const infoEl = document.createElement('div');
+                infoEl.className = 'yt-cid-history-info';
+                infoEl.title = `${entry.title} (${entry.channelId})`;
+                infoEl.innerHTML = `
+                    <span class="yt-cid-history-title">${escapeYtRssHtml(entry.title || 'YouTube Kanal')}</span>
+                    <code class="yt-cid-history-id">${escapeYtRssHtml(entry.channelId)}</code>
+                `;
+                infoEl.addEventListener('click', () => {
+                    renderResult(entry);
+                });
+
+                const actionsEl = document.createElement('div');
+                actionsEl.className = 'yt-cid-history-actions';
+
+                const rowCopyBtn = document.createElement('button');
+                rowCopyBtn.type = 'button';
+                rowCopyBtn.className = 'yt-cid-history-btn yt-cid-history-copy-btn';
+                rowCopyBtn.title = 'Channel-ID kopieren';
+                rowCopyBtn.setAttribute('aria-label', `Channel-ID ${entry.channelId} kopieren`);
+                rowCopyBtn.textContent = '📋';
+                rowCopyBtn.addEventListener('click', async (e) => {
+                    e.stopPropagation();
+                    const ok = await copyYtTextToClipboard(entry.channelId);
+                    if (ok) {
+                        rowCopyBtn.textContent = '✓';
+                        rowCopyBtn.classList.add('copied');
+                        setStatus(`${entry.channelId} in die Zwischenablage kopiert.`, 'success', 2400);
+                        setTimeout(() => {
+                            rowCopyBtn.textContent = '📋';
+                            rowCopyBtn.classList.remove('copied');
+                        }, 1400);
+                    } else {
+                        setStatus('Konnte nicht automatisch kopiert werden – ID bitte manuell antippen und kopieren.', 'error', 3200);
+                    }
+                });
+
+                const rowDelBtn = document.createElement('button');
+                rowDelBtn.type = 'button';
+                rowDelBtn.className = 'yt-cid-history-btn yt-cid-history-del-btn';
+                rowDelBtn.title = 'Aus dem Verlauf entfernen';
+                rowDelBtn.setAttribute('aria-label', `${entry.title || entry.channelId} aus dem Verlauf entfernen`);
+                rowDelBtn.textContent = '×';
+                rowDelBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    state.history.splice(idx, 1);
+                    renderHistory();
+                    markAsDirty();
+                    saveState();
+                });
+
+                actionsEl.appendChild(rowCopyBtn);
+                actionsEl.appendChild(rowDelBtn);
+                row.appendChild(infoEl);
+                row.appendChild(actionsEl);
+                frag.appendChild(row);
+            });
+
+            historyListEl.appendChild(frag);
+        };
+
+        const addOrUpdateHistory = (entry) => {
+            if (!entry || !entry.channelId) return;
+            const existingIdx = state.history.findIndex(it => it.channelId === entry.channelId);
+            if (existingIdx !== -1) {
+                state.history.splice(existingIdx, 1);
+            }
+            state.history.unshift({
+                channelId: entry.channelId,
+                title: entry.title || 'YouTube Kanal',
+                sourceInput: entry.sourceInput || '',
+                timestamp: Date.now()
+            });
+            if (state.history.length > 50) {
+                state.history.length = 50;
+            }
+            renderHistory();
+            markAsDirty();
+            saveState();
+        };
+
+        const performLookup = async (rawText = null) => {
+            if (state.isLoading) return;
+            const query = rawText !== null ? String(rawText).trim() : (inputEl ? inputEl.value.trim() : '');
+            if (!query) {
+                setStatus('Bitte zuerst eine YouTube Kanal-URL, ein @Handle oder einen Video-Link einfügen.', 'error', 3200);
+                if (inputEl) inputEl.focus();
+                return;
+            }
+            state.isLoading = true;
+            if (findBtn) {
+                findBtn.disabled = true;
+                findBtn.textContent = '…';
+            }
+            setStatus('Suche YouTube Channel-ID…', 'info');
+            try {
+                const resolved = await resolveYouTubeChannelId(query);
+                renderResult(resolved);
+                addOrUpdateHistory(resolved);
+                setStatus(`Channel-ID für ${resolved.title} gefunden.`, 'success', 3200);
+            } catch (err) {
+                setStatus((err && err.message) || 'Für diesen Link konnte keine Channel-ID gefunden werden.', 'error', 6500);
+            } finally {
+                state.isLoading = false;
+                if (findBtn) {
+                    findBtn.disabled = false;
+                    findBtn.textContent = 'Suchen';
+                }
+            }
+        };
+
+        const clearCurrent = () => {
+            if (inputEl) inputEl.value = '';
+            updateInputClearVisibility();
+            renderResult(null);
+            setStatus('');
+        };
+        state.clearCurrent = clearCurrent;
+
+        const clearHistory = () => {
+            if (!state.history.length) return;
+            state.history = [];
+            renderHistory();
+            setStatus('Verlauf geleert.', 'info', 2200);
+            markAsDirty();
+            saveState();
+        };
+        state.clearHistory = clearHistory;
+
+        if (inputEl) {
+            inputEl.addEventListener('input', updateInputClearVisibility);
+            inputEl.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    performLookup();
+                }
+            });
+        }
+        if (inputClearBtn) {
+            inputClearBtn.addEventListener('click', () => {
+                clearCurrent();
+                if (inputEl) inputEl.focus();
+            });
+        }
+        if (pasteBtn) {
+            pasteBtn.addEventListener('click', async () => {
+                if (navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
+                    try {
+                        const clipText = (await navigator.clipboard.readText() || '').trim();
+                        if (clipText) {
+                            if (inputEl) inputEl.value = clipText;
+                            updateInputClearVisibility();
+                            performLookup(clipText);
+                            return;
+                        }
+                        setStatus('Zwischenablage ist leer.', 'info', 2200);
+                        return;
+                    } catch (e) {}
+                }
+                if (inputEl) {
+                    inputEl.focus();
+                    inputEl.select();
+                }
+                setStatus('Tippe in das Eingabefeld und füge die YouTube-URL ein.', 'info', 2800);
+            });
+        }
+        if (findBtn) {
+            findBtn.addEventListener('click', () => performLookup());
+        }
+        if (copyBtn) {
+            copyBtn.addEventListener('click', async () => {
+                if (!state.currentResult || !state.currentResult.channelId) return;
+                const ok = await copyYtTextToClipboard(state.currentResult.channelId);
+                if (ok) {
+                    copyBtn.textContent = '✓ Kopiert';
+                    copyBtn.classList.add('copied');
+                    setStatus(`${state.currentResult.channelId} in die Zwischenablage kopiert.`, 'success', 2400);
+                    setTimeout(() => {
+                        if (copyBtn) {
+                            copyBtn.textContent = 'ID kopieren';
+                            copyBtn.classList.remove('copied');
+                        }
+                    }, 1600);
+                } else {
+                    setStatus('Konnte nicht automatisch kopiert werden – ID bitte manuell antippen und kopieren.', 'error', 3200);
+                }
+            });
+        }
+        if (clearHistoryBtn) {
+            clearHistoryBtn.addEventListener('click', clearHistory);
+        }
+
+        updateInputClearVisibility();
+        renderHistory();
     }
 
     // --- NEU: RADIO-WIDGET FUNKTIONALITÄT (BASIEREND AUF PROCREATE-SKIZZE) ---
@@ -16439,6 +17411,10 @@ document.addEventListener('DOMContentLoaded', () => {
             if (widget.ytRssState && typeof widget.ytRssState.getSerializableState === 'function') {
                 widgetData.ytRssData = widget.ytRssState.getSerializableState();
             }
+        } else if (widgetType === 'youtube-channel-id') {
+            if (widget.ytCidState && typeof widget.ytCidState.getSerializableState === 'function') {
+                widgetData.ytCidData = widget.ytCidState.getSerializableState();
+            }
         } else if (widgetType === 'radio') {
             if (widget.radioState) {
                 widgetData.radioData = {
@@ -16708,6 +17684,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                 history: widgetData.history, // für AI-Assistent
                                 feeds: widgetData.feeds, // für RSS-Widget
                                 ytRssData: widgetData.ytRssData, // für YouTube RSS-Feed-Widget
+                                ytCidData: widgetData.ytCidData, // für YouTube Channel-ID Finder Widget
                                 radioData: widgetData.radioData, // für Radio-Widget
                                 audioPlayerData: widgetData.audioPlayerData, // für Audioplayer-Widget
                                 diceData: widgetData.diceData, // für Frag den Würfel-Widget
