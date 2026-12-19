@@ -29,6 +29,17 @@
 
 window.CLAVIS_UPDATE_NEWS = [
     {
+        id: '2026-12-19-youtube-player-mode-toggle',
+        date: '2026-12-19',
+        version: 'v1.0.7',
+        title: 'YouTube RSS-Feed-Widget: Umschalter zwischen Datenschutzmodus & YouTube-Konto / Premium',
+        items: [
+            'Neuer Umschalt-Button („🔒 Privat“ ↔ „▶ YT-Konto“) direkt neben dem Shorts-Filter im YouTube RSS-Feed-Widget sowie synchronisiert in der Großansicht (Theater-Modus).',
+            'Im Standardmodus „🔒 Privat“ lädt der Player wie gewohnt im erweiterten Datenschutzmodus über youtube-nocookie.com ohne vorherige Tracking-Cookies.',
+            'Im Modus „▶ YT-Konto“ wechselt der Player auf den regulären YouTube-Player (youtube.com), sodass dein im Browser eingeloggtes YouTube-Konto bzw. YouTube Premium erkannt wird – ideal, um Videos direkt mit deinem YouTube-Premium-Abo werbefrei anzusehen. Die Einstellung wird pro Widget gespeichert und übernimmt beim Umschalten automatisch die aktuelle Wiedergabeposition.'
+        ]
+    },
+    {
         id: '2026-12-18-youtube-shuffle-autoplay-channel-id',
         date: '2026-12-18',
         version: 'v1.0.6',
