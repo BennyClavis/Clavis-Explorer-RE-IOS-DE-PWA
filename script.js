@@ -12615,6 +12615,10 @@ document.addEventListener('DOMContentLoaded', () => {
             : [];
         const validSortOrders = ['newest', 'oldest', 'unread', 'feed-order', 'title'];
         const initialSortOrder = validSortOrders.includes(saved.sortOrder) ? saved.sortOrder : 'newest';
+        const validPlayerModes = ['private', 'account', 'external'];
+        const initialPlayerMode = validPlayerModes.includes(saved.playerMode)
+            ? saved.playerMode
+            : (saved.useStandardEmbed ? 'account' : 'private');
         const initialVolume = (typeof saved.volume === 'number' && !isNaN(saved.volume))
             ? Math.max(0, Math.min(100, Math.round(saved.volume)))
             : 80;
@@ -12624,7 +12628,8 @@ document.addEventListener('DOMContentLoaded', () => {
             selectedFeedUrl: saved.selectedFeedUrl || 'all',
             sortOrder: initialSortOrder,
             hideShorts: Boolean(saved.hideShorts),
-            useStandardEmbed: Boolean(saved.useStandardEmbed),
+            playerMode: initialPlayerMode,
+            useStandardEmbed: initialPlayerMode === 'account',
             shuffleEnabled: Boolean(saved.shuffleEnabled),
             autoplayEnabled: Boolean(saved.autoplayEnabled),
             volume: initialVolume,
@@ -12652,7 +12657,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 selectedFeedUrl: state.selectedFeedUrl,
                 sortOrder: state.sortOrder,
                 hideShorts: state.hideShorts,
-                useStandardEmbed: state.useStandardEmbed,
+                playerMode: state.playerMode,
+                useStandardEmbed: state.playerMode === 'account',
                 shuffleEnabled: state.shuffleEnabled,
                 autoplayEnabled: state.autoplayEnabled,
                 volume: state.volume,
@@ -12783,6 +12789,85 @@ document.addEventListener('DOMContentLoaded', () => {
             saveState();
         };
 
+        const getExternalYouTubeUrl = (item) => {
+            if (item && item.link && /^https?:\/\//i.test(item.link)) {
+                return item.link;
+            }
+            if (item && item.videoId) {
+                return `https://www.youtube.com/watch?v=${encodeURIComponent(item.videoId)}`;
+            }
+            return '';
+        };
+
+        const renderTheaterExternalStage = (refs, item = null) => {
+            if (!refs || !refs.stageEl) return;
+            const targetUrl = getExternalYouTubeUrl(item);
+            theaterIframeReady = false;
+            refs.stageEl.innerHTML = `
+                <div class="yt-rss-theater-empty-stage">
+                    <span><strong>📱 YT-App-Modus aktiv</strong><br>Videos werden beim Antippen direkt in der YouTube-App bzw. auf YouTube geöffnet – ideal für werbefreies YouTube Premium unter iOS/iPadOS.</span>
+                    ${targetUrl ? `<a class="yt-rss-tool-btn yt-rss-theater-open-app-btn" href="${escapeYtRssHtml(targetUrl)}" target="_blank" rel="noopener noreferrer">📱 Video in YouTube öffnen ↗</a>` : ''}
+                </div>
+            `;
+            const openAppBtn = refs.stageEl.querySelector('.yt-rss-theater-open-app-btn');
+            if (openAppBtn && item) {
+                openAppBtn.addEventListener('click', () => {
+                    markVideoReadState(item, true);
+                    state.renderAllViews();
+                });
+            }
+            if (item) {
+                refs.videoTitleEl.textContent = item.title;
+                const metaParts = [];
+                if (item.author) metaParts.push(item.author);
+                if (item.feedTitle && item.feedTitle !== item.author) metaParts.push(`Playlist: ${item.feedTitle}`);
+                const dateStr = formatYtRssDate(item.pubDate);
+                if (dateStr) metaParts.push(dateStr);
+                const viewsStr = formatYtRssViews(item.views);
+                if (viewsStr) metaParts.push(viewsStr);
+                refs.videoMetaEl.textContent = metaParts.join(' · ');
+                refs.extLinkBtn.href = targetUrl || '#';
+                refs.extLinkBtn.style.display = targetUrl ? 'inline-flex' : 'none';
+                refs.toggleReadBtn.style.display = 'inline-flex';
+                if (item.description) {
+                    refs.descEl.textContent = item.description;
+                    refs.descEl.style.display = 'block';
+                } else {
+                    refs.descEl.textContent = '';
+                    refs.descEl.style.display = 'none';
+                }
+            }
+        };
+
+        const openVideoInYouTubeApp = (item, playOpts = {}) => {
+            if (!item) return;
+            clearAutoAdvanceTimer();
+            clearIframeSyncTimers();
+            const key = getYtVideoKey(item);
+            state.activeVideoKey = key;
+            recordPlaybackHistory(key, Boolean(playOpts.fromHistory));
+            markVideoReadState(item, true);
+
+            const targetUrl = getExternalYouTubeUrl(item);
+            if (targetUrl) {
+                // Temporärer Anchor-Click triggert unter iOS/iPadOS zuverlässig Universal Links in die native YouTube-App
+                const tempLink = document.createElement('a');
+                tempLink.href = targetUrl;
+                tempLink.target = '_blank';
+                tempLink.rel = 'noopener noreferrer';
+                tempLink.style.display = 'none';
+                document.body.appendChild(tempLink);
+                tempLink.click();
+                document.body.removeChild(tempLink);
+                setFooterStatus('Video wird in YouTube / YT-App geöffnet…', 2600);
+            }
+
+            if (state.theaterRefs) {
+                renderTheaterExternalStage(state.theaterRefs, item);
+            }
+            state.renderAllViews();
+        };
+
         const syncEmbedModeUI = () => {
             const buttons = [embedModeToggleBtn];
             if (state.theaterRefs && state.theaterRefs.embedModeToggleBtn) {
@@ -12790,38 +12875,67 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             buttons.forEach(btn => {
                 if (!btn) return;
-                btn.classList.toggle('active', state.useStandardEmbed);
-                btn.setAttribute('aria-pressed', state.useStandardEmbed ? 'true' : 'false');
-                btn.textContent = state.useStandardEmbed ? '▶ YT-Konto' : '🔒 Privat';
-                btn.title = state.useStandardEmbed
-                    ? 'Player-Modus: YouTube-Konto / Premium (youtube.com) – erkennt deinen YouTube-Login bzw. YouTube Premium. Klicken für Datenschutzmodus (youtube-nocookie.com)'
-                    : 'Player-Modus: Datenschutzmodus (youtube-nocookie.com) – klicken, um auf Standard-YouTube (youtube.com) für YouTube Premium / Konto-Login umzuschalten';
+                const mode = state.playerMode;
+                btn.classList.toggle('active', mode === 'account');
+                btn.classList.toggle('mode-external', mode === 'external');
+                btn.setAttribute('aria-pressed', mode !== 'private' ? 'true' : 'false');
+                if (mode === 'external') {
+                    btn.textContent = '📱 YT-App';
+                    btn.title = 'Player-Modus: Direkt in YouTube-App / Browser öffnen – erkennt YouTube Premium auch unter iOS/iPadOS zuverlässig werbefrei. Klicken für Datenschutzmodus (🔒 Privat)';
+                } else if (mode === 'account') {
+                    btn.textContent = '▶ YT-Konto';
+                    btn.title = 'Player-Modus: YouTube-Konto / Premium im eingebetteten Player (youtube.com – für PC & Android). Klicken für direkten YouTube-App-Start (📱 YT-App, empfohlen für iOS/iPadOS)';
+                } else {
+                    btn.textContent = '🔒 Privat';
+                    btn.title = 'Player-Modus: Datenschutzmodus (youtube-nocookie.com) – klicken zum Umschalten auf ▶ YT-Konto (PC/Android) oder 📱 YT-App (iOS/iPadOS Premium)';
+                }
             });
         };
 
         const toggleEmbedMode = () => {
-            state.useStandardEmbed = !state.useStandardEmbed;
+            const modeOrder = ['private', 'account', 'external'];
+            const currentIdx = modeOrder.indexOf(state.playerMode);
+            state.playerMode = modeOrder[(currentIdx + 1) % modeOrder.length];
+            state.useStandardEmbed = state.playerMode === 'account';
             syncEmbedModeUI();
-            setFooterStatus(
-                state.useStandardEmbed
-                    ? 'Player-Modus: YouTube-Konto / Premium (youtube.com)'
-                    : 'Player-Modus: Datenschutzmodus (youtube-nocookie.com)',
-                3200
-            );
+            if (state.playerMode === 'external') {
+                setFooterStatus('Player-Modus: 📱 YT-App (öffnet Videos direkt in YouTube – ideal für YT Premium unter iOS)', 4200);
+            } else if (state.playerMode === 'account') {
+                setFooterStatus('Player-Modus: ▶ YT-Konto (youtube.com – PC & Android)', 3200);
+            } else {
+                setFooterStatus('Player-Modus: 🔒 Privat (youtube-nocookie.com)', 3200);
+            }
             markAsDirty();
             saveState();
 
-            // Aktiv laufenden Player direkt auf die gewählte YouTube-Domain umschalten (Position beibehalten)
+            // Aktiv laufenden Player direkt auf den gewählten Modus umschalten
             clearAutoAdvanceTimer();
             const activeItem = state.activeVideoKey
                 ? state.items.find(it => getYtVideoKey(it) === state.activeVideoKey)
                 : null;
 
+            if (state.playerMode === 'external') {
+                clearIframeSyncTimers();
+                inlineIframeReady = false;
+                theaterIframeReady = false;
+                hasCurrentVideoPlayed = false;
+                if (state.theaterRefs && state.theaterRefs.stageEl) {
+                    renderTheaterExternalStage(state.theaterRefs, activeItem);
+                } else if (playerPanel && playerPanel.classList.contains('active') && playerIframe) {
+                    playerIframe.onload = null;
+                    playerIframe.src = 'about:blank';
+                    playerPanel.classList.remove('active');
+                    resetInlineSeekUI();
+                }
+                state.renderAllViews();
+                return;
+            }
+
             if (state.theaterRefs && state.theaterRefs.stageEl) {
                 const existingTheaterIframe = state.theaterRefs.stageEl.querySelector('.yt-rss-player-iframe');
                 theaterIframeReady = false;
-                if (existingTheaterIframe && activeItem && activeItem.videoId) {
-                    const resumeAt = Math.floor(theaterCurrentTime || 0);
+                if (activeItem && activeItem.videoId) {
+                    const resumeAt = existingTheaterIframe ? Math.floor(theaterCurrentTime || 0) : 0;
                     hasCurrentVideoPlayed = false;
                     clearIframeSyncTimers();
                     state.theaterRefs.stageEl.innerHTML = `<iframe class="yt-rss-player-iframe" src="${escapeYtRssHtml(buildEmbedUrl(activeItem.videoId, true, resumeAt))}" title="${escapeYtRssHtml(activeItem.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
@@ -12842,6 +12956,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 inlineIframeReady = false;
                 theaterIframeReady = false;
             }
+            state.renderAllViews();
         };
 
         const formatYtDuration = (sec) => {
@@ -13282,6 +13397,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const playVideoInInlinePlayer = (item, playOpts = {}) => {
             if (!item) return;
+            if (state.playerMode === 'external') {
+                openVideoInYouTubeApp(item, playOpts);
+                return;
+            }
             clearAutoAdvanceTimer();
             currentPlayId += 1;
             hasCurrentVideoPlayed = false;
@@ -13291,11 +13410,15 @@ document.addEventListener('DOMContentLoaded', () => {
             markVideoReadState(item, true);
 
             if (item.videoId && playerIframe && playerPanel) {
+                const expectedEmbedOrigin = state.useStandardEmbed
+                    ? 'https://www.youtube.com/'
+                    : 'https://www.youtube-nocookie.com/';
                 const canReuseIframe = (
                     playerPanel.classList.contains('active') &&
                     inlineIframeReady &&
                     playerIframe.src &&
-                    playerIframe.src !== 'about:blank'
+                    playerIframe.src !== 'about:blank' &&
+                    playerIframe.src.startsWith(expectedEmbedOrigin)
                 );
                 playerPanel.classList.add('active');
                 inlineIsPaused = false;
@@ -13341,6 +13464,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const playVideoInTheater = (item, playOpts = {}) => {
             if (!state.theaterRefs || !item) return;
+            if (state.playerMode === 'external') {
+                openVideoInYouTubeApp(item, playOpts);
+                return;
+            }
             clearAutoAdvanceTimer();
             currentPlayId += 1;
             hasCurrentVideoPlayed = false;
@@ -13352,8 +13479,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const refs = state.theaterRefs;
             if (item.videoId) {
+                const expectedEmbedOrigin = state.useStandardEmbed
+                    ? 'https://www.youtube.com/'
+                    : 'https://www.youtube-nocookie.com/';
                 const existingIframe = refs.stageEl.querySelector('.yt-rss-player-iframe');
-                if (existingIframe && theaterIframeReady) {
+                if (existingIframe && theaterIframeReady && existingIframe.src && existingIframe.src.startsWith(expectedEmbedOrigin)) {
                     const expectedPlayId = currentPlayId;
                     clearIframeSyncTimers();
                     existingIframe.title = item.title || 'YouTube Video-Player';
@@ -13512,7 +13642,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const thumbSrc = item.thumbnail || (item.videoId ? `https://i.ytimg.com/vi/${item.videoId}/mqdefault.jpg` : '');
 
             card.innerHTML = `
-                <button type="button" class="yt-rss-thumb-btn" title="Im Player abspielen">
+                <button type="button" class="yt-rss-thumb-btn" title="${state.playerMode === 'external' ? 'Direkt in YouTube / YT-App öffnen' : 'Im Player abspielen'}">
                     ${thumbSrc ? `<img class="yt-rss-thumb-img" src="${escapeYtRssHtml(thumbSrc)}" alt="" loading="lazy">` : ''}
                     <span class="yt-rss-thumb-play">${isPlaying ? '❚❚' : '▶'}</span>
                     ${item.isShort ? '<span class="yt-rss-shorts-badge">SHORTS</span>' : ''}
@@ -13815,7 +13945,15 @@ document.addEventListener('DOMContentLoaded', () => {
                     : visibleForTheater[0]
             ) || null;
             if (autoPlayTarget) {
-                playVideoInTheater(autoPlayTarget);
+                if (state.playerMode === 'external') {
+                    state.activeVideoKey = getYtVideoKey(autoPlayTarget);
+                    renderTheaterExternalStage(refs, autoPlayTarget);
+                    renderAllViews();
+                } else {
+                    playVideoInTheater(autoPlayTarget);
+                }
+            } else if (state.playerMode === 'external') {
+                renderTheaterExternalStage(refs, null);
             }
         };
         state.openTheater = openTheater;

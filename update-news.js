@@ -29,6 +29,18 @@
 
 window.CLAVIS_UPDATE_NEWS = [
     {
+        id: '2026-12-23-ios-yt-app-mode-and-tv-toolbar-fix',
+        date: '2026-12-23',
+        version: 'v1.0.8',
+        title: 'iOS-/iPadOS-Optimierungen: Neuer „📱 YT-App“-Modus für YouTube Premium & TV-Widget-Korrektur',
+        items: [
+            'Neuer dritter Player-Modus „📱 YT-App“ im YouTube RSS-Feed-Widget (Umschalter jetzt dreistufig: „🔒 Privat“ ↔ „▶ YT-Konto“ ↔ „📱 YT-App“, synchronisiert mit der Großansicht / Theater-Ansicht und pro Widget gespeichert).',
+            'Hintergrund für iOS-/iPadOS-Nutzer: Aufgrund von Apples WebKit-Sicherheits- und Datenschutzvorgaben (Blockieren von Drittanbieter-Cookies in eingebetteten Iframes sowie isolierter Speicher für Home-Bildschirm-PWAs) kann ein eingebetteter YouTube-Player unter iOS/iPadOS ein aktives YouTube-Premium-Abo technisch bedingt nicht zuverlässig erkennen – anders als am PC oder unter Android.',
+            'Mit dem neuen Modus „📱 YT-App“ wird jedes angetippte Video direkt in der nativen YouTube-App (bzw. auf YouTube im Browser) geöffnet, sodass Videos mit deinem YouTube-Premium-Abo auch auf iPhone und iPad zuverlässig werbefrei laufen – inklusive Bild-in-Bild und Hintergrundwiedergabe. Im Clavis Explorer wird das Video dabei weiterhin automatisch als gelesen markiert.',
+            'TV/Videoplayer-Widget: Darstellungsfehler in der oberen Button-Leiste unter iOS/iPadOS behoben – die vier Schaltflächen (+ Dateien, + Ordner, 🎬 Videos, 📺 TV-Sender) passen sich nun sauber an die Widget-Breite an, sodass „📺 TV-Sender“ rechts nicht mehr abgeschnitten wird.'
+        ]
+    },
+    {
         id: '2026-12-19-youtube-player-mode-toggle',
         date: '2026-12-19',
         version: 'v1.0.7',
