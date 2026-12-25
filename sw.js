@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'clavis-explorer-pwa-';
-const CACHE_NAME = `${CACHE_PREFIX}v15`;
+const CACHE_NAME = `${CACHE_PREFIX}v16`;
 
 // Lokale App-Dateien, die für schnellen Start und Offline-Nutzung zwischengespeichert werden
 const APP_SHELL_ASSETS = [

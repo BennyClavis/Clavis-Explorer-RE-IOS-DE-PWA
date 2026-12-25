@@ -29,6 +29,21 @@
 
 window.CLAVIS_UPDATE_NEWS = [
     {
+        id: '2026-12-25-yt-vmusic-flow-widget',
+        date: '2026-12-25',
+        version: 'v1.0.9',
+        title: 'Neues YT-VMusic Flow Widget (YouTube-Video Music Flow Player) & unterbrechungsfreie Wiedergabe',
+        items: [
+            'Neues eigenständiges Musikplayer-Widget „YT-VMusic Flow“ (über das Tab-Menü „Widgetvorlagen“ verfügbar) für endlose Musik-Flows über die offizielle YouTube Data API v3 und den offiziellen 16:9 YouTube IFrame Player (mit iOS-Inline-Wiedergabe).',
+            'Neues Eingabefeld für den eigenen kostenlosen YouTube Data API v3 Schlüssel direkt im Hauptmenü unter „Menüoptionen“ (inkl. lokalem Speicher, Backup-Export/-Import und intelligentem 24h-Such-Cache zum Schutz des Tageskontingents).',
+            'Kompakter 3-Wege-Umschalter direkt im Widget-Header („🔒 Privat“ über youtube-nocookie.com → „▶ YT-Konto“ über youtube.com → „📱 YT-App“ zum Übergeben der kompletten geladenen Flow-Warteschlange mit bis zu 50 Titeln direkt an die YouTube-App für Hintergrundwiedergabe & YouTube Premium) sowie komplette Steuer-, Seekbar- und Lautstärkeleiste (inkl. Mausrad-Regelung).',
+            'iOS-/iPadOS-Hinweis (YT-App-Modus): Da Safari bzw. iOS-PWAs aus Datenschutzgründen (ITP / Drittanbieter-Cookie-Schutz) den YouTube-Login in eingebetteten Web-Playern blockieren, kann ein aktives YouTube-Premium-Abo im Modus ‚YT-Konto‘ unter iOS leider nicht erkannt werden. Über den neuen ‚YT-App‘-Modus lässt sich die komplette geladene Flow-Warteschlange (bis zu 50 Titel) direkt in der nativen YouTube-App öffnen – dort läuft der Flow mit YouTube Premium werbefrei und auch im Hintergrund automatisch weiter.',
+            'Unterbrechungsfreie Wiedergabe bei Layout-Wechseln: Laufende YouTube-Widgets (YT-VMusic Flow & YouTube RSS-Feed) laufen beim Maximieren/Verkleinern, bei Orientierungswechseln sowie beim Verschieben per Drag & Drop (inkl. iOS-/iPadOS-Touch-Drag) nahtlos weiter bzw. setzen exakt an der gespeicherten Position fort, ohne von vorne zu starten.',
+            'Aufklappbare Flow-Menüs (standardmäßig kompakt zugeklappt) für alle 15 Stimmungen & Anlässe und alle 26 Genres mit Mehrfachauswahl, buntem Multi-Genre- & Stimmungs-Mix (Round-Robin über mehrere Kombinationen), Komplexitäts-Buttons (1–5) vor allen drei Shuffle-Buttons (🔀) sowie klickbarem Status-Indikator (Grün/Gelb/Rot) zum aktiven Laden und Neu-Mischen.',
+            'Integrierte Flow-Extras: Entdecker-Mix-Regler (❤️ Favoriten ↔ ✨ 100 % Neu entdecken), Track-Längen-Filter (≤10m / ≤6m / Alle) zum Sperren langer Stunden-Mixe inkl. Künstler-Abwechslung, optionaler KI-Musik-Filter (KI / KI✕), lokale ❤️ Favoritenliste, 🚫 lokale Sperrliste für einzelne Titel oder ganze Kanäle sowie automatisches Überspringen nicht einbettbarer Videos.'
+        ]
+    },
+    {
         id: '2026-12-23-ios-yt-app-mode-and-tv-toolbar-fix',
         date: '2026-12-23',
         version: 'v1.0.8',
